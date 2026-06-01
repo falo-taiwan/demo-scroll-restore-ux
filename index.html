@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Falo x Force 2026/6/1: GitHub Pages ready scroll restore UX demo. -->
+  <title>Scroll Restore UX Demo | Falo x Force 2026/6/1</title>
+  <meta name="description" content="Falo x Force 2026/6/1 示範版：長文件治理頁的 Scroll Restore UX，保存讀者從總覽到細節再返回原位置的操作脈絡。">
+  <meta name="keywords" content="Falo x Force, Force Cheng, Scroll Restore UX, 視線不中斷, 操作上下文保留, Governance UX, Computer Audit, TAAT, FALO, GitHub Pages">
+  <meta name="author" content="Falo x Force">
+  <meta name="copyright" content="Falo x Force 2026/6/1">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#101828">
+  <meta name="geo.region" content="TW">
+  <meta name="geo.placename" content="Taiwan">
+  <meta name="geo.position" content="23.6978;120.9605">
+  <meta name="ICBM" content="23.6978, 120.9605">
+  <link rel="canonical" href="https://falo-taiwan.github.io/demo-scroll-restore-ux/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="Scroll Restore UX Demo | Falo x Force 2026/6/1">
+  <meta property="og:description" content="一個 GitHub Pages 可發布的長文件導覽示範：記住總覽位置、跳到細節、返回原點、短暫高亮。">
+  <meta property="og:site_name" content="Falo x Force Governance UX Lab">
+  <meta property="og:url" content="https://falo-taiwan.github.io/demo-scroll-restore-ux/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scroll Restore UX Demo | Falo x Force 2026/6/1">
+  <meta name="twitter:description" content="長文件治理頁的視線不中斷 UX 示範。">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Scroll Restore UX Demo",
+    "description": "Falo x Force 2026/6/1 demonstration page for preserving reading context in long governance documents.",
+    "author": {
+      "@type": "Organization",
+      "name": "Falo x Force"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Falo x Force"
+    },
+    "datePublished": "2026-06-01",
+    "dateModified": "2026-06-01",
+    "inLanguage": "zh-Hant-TW",
+    "keywords": [
+      "Scroll Restore UX",
+      "Falo x Force",
+      "Governance UX",
+      "Computer Audit",
+      "TAAT",
+      "FALO"
+    ],
+    "spatialCoverage": {
+      "@type": "Place",
+      "name": "Taiwan",
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 23.6978,
+        "longitude": 120.9605
+      }
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --paper: #ffffff;
+      --ink: #162033;
+      --muted: #5f6d82;
+      --line: #d8e1ec;
+      --navy: #101828;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --rose: #be123c;
+      --green: #2f7652;
+      --soft-blue: #eaf2ff;
+      --soft-green: #edf8f3;
+      --soft-amber: #fff6df;
+      --code-bg: #07111f;
+      --code-ink: #f8fafc;
+      --code-muted: #9fb3c8;
+      --shadow: 0 18px 42px rgba(16, 24, 40, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.68;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(37, 99, 235, 0.14), transparent 30%),
+        radial-gradient(circle at 88% 12%, rgba(15, 118, 110, 0.13), transparent 28%),
+        linear-gradient(180deg, #f7fbff 0%, var(--bg) 48%, #eef3f8 100%);
+    }
+
+    a { color: inherit; }
+
+    button {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 58px;
+    }
+
+    .hero,
+    .band {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      min-height: 420px;
+      display: grid;
+      align-items: center;
+      padding: clamp(28px, 6vw, 64px);
+      border-radius: 10px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(36px, 6vw, 68px);
+      line-height: 1.06;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 780px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2.3vw, 22px);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .band {
+      margin-top: 26px;
+      padding: clamp(22px, 4vw, 36px);
+      border-radius: 10px;
+    }
+
+    .diagram-figure {
+      margin: 26px 0 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 14px 30px rgba(16, 24, 40, 0.08);
+    }
+
+    .diagram-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .diagram-figure figcaption {
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .band-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 410px);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 3.5vw, 42px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .tabbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .overview-list {
+      display: grid;
+      gap: 46px;
+    }
+
+    .overview-card {
+      min-height: 150px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-left: 7px solid var(--blue);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .overview-card:hover {
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .overview-card:nth-child(2) { border-left-color: var(--teal); }
+    .overview-card:nth-child(3) { border-left-color: var(--amber); }
+    .overview-card:nth-child(4) { border-left-color: var(--rose); }
+
+    .card-kicker {
+      display: block;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .overview-card:nth-child(2) .card-kicker { color: var(--teal); }
+    .overview-card:nth-child(3) .card-kicker { color: var(--amber); }
+    .overview-card:nth-child(4) .card-kicker { color: var(--rose); }
+
+    .overview-card h3,
+    .detail-section h3 {
+      margin: 4px 0 8px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .overview-card p,
+    .detail-section p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .jump-btn,
+    .return-btn {
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      border-radius: 8px;
+      background: #fff;
+      color: #174a83;
+      cursor: pointer;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .jump-btn:hover,
+    .return-btn:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .detail-stack {
+      display: grid;
+      gap: 38px;
+      padding-bottom: 28px;
+    }
+
+    .detail-section {
+      scroll-margin-top: 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      padding: 22px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 14px;
+    }
+
+    .mini strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .mini span {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .spacer-note {
+      min-height: 120px;
+      display: grid;
+      place-items: center;
+      border-left: 2px dashed #cad5e2;
+      color: #8a98aa;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .state-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .state-cell {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 14px;
+    }
+
+    .state-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .state-cell strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--navy);
+      font-size: 18px;
+    }
+
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      border: 1px solid #1e3554;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 18px;
+      line-height: 1.58;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    pre code {
+      display: block;
+      color: var(--code-ink);
+      background: transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+    }
+
+    .code-comment { color: var(--code-muted); }
+    .code-keyword { color: #93c5fd; }
+    .code-string { color: #fcd34d; }
+    .code-call { color: #67e8f9; }
+
+    .footer {
+      margin-top: 24px;
+      color: #667085;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @keyframes focus-glow {
+      0% {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14), 0 0 28px rgba(217, 119, 6, 0.28);
+        transform: scale(1.006);
+      }
+      58% {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.18), 0 0 36px rgba(217, 119, 6, 0.35);
+        transform: scale(1.012);
+      }
+      100% {
+        border-color: var(--line);
+        box-shadow: none;
+        transform: scale(1);
+      }
+    }
+
+    .glow-active {
+      animation: focus-glow 2s ease forwards;
+    }
+
+    .detail-focus {
+      border-color: rgba(37, 99, 235, 0.7);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 16px; }
+      .hero, .band { border-radius: 8px; }
+      .band-head, .overview-card, .detail-grid, .state-panel { grid-template-columns: 1fr; }
+      .jump-btn, .return-btn { width: 100%; }
+      .detail-top { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Falo x Force 2026/6/1 · Governance UX Demo</p>
+        <h1>Scroll Restore UX：長文件也要記得讀者從哪裡來</h1>
+        <p class="lead">這是我為治理文件做的示範版：總覽看控制點，點進細節讀證據鏈，回來時自動回到原位置，並用短暫高亮恢復視線焦點。</p>
+        <div class="meta">
+          <span class="pill">GitHub Pages Ready</span>
+          <span class="pill">SEO / GEO Metadata</span>
+          <span class="pill">Single-file HTML</span>
+          <span class="pill">No Framework</span>
+        </div>
+      </div>
+    </section>
+
+    <figure class="diagram-figure">
+      <img src="assets/falo-force-scroll-restore-ux-diagram-zh-20260601.svg" alt="Falo x Force 2026/6/1 Scroll Restore UX 繁體中文專案示意圖，展示控制點總覽、治理細節、返回原位置與焦點高亮流程">
+      <figcaption>專案示意圖：把治理文件的總覽、細節、證據鏈與回到原位置，轉成一個可教學的閱讀流程。</figcaption>
+    </figure>
+
+    <section class="band" aria-label="互動示範">
+      <div class="band-head">
+        <div>
+          <p class="eyebrow">Interactive Demo</p>
+          <h2>總覽與細節之間，不讓視線斷掉</h2>
+        </div>
+        <p class="section-note">請先往下捲一點，再按任一張控制點卡片。看完細節後按「返回控制點總覽」，頁面會回到剛才的位置並高亮原卡片。</p>
+      </div>
+
+      <nav class="tabbar" aria-label="示範分頁">
+        <button class="tab-btn active" id="overview-tab-btn" type="button" onclick="switchPanel('overview-panel')">控制點總覽</button>
+        <button class="tab-btn" id="detail-tab-btn" type="button" onclick="switchPanel('detail-panel')">治理細節</button>
+      </nav>
+
+      <section class="panel active" id="overview-panel" aria-label="控制點總覽">
+        <div class="overview-list">
+          <article class="overview-card" id="control-card-0">
+            <div>
+              <span class="card-kicker">Control 01</span>
+              <h3>合約成立與核准依據</h3>
+              <p>確認合約版本、核准權限、客戶資料、付款條件與內部授權是否一致。</p>
+            </div>
+            <button class="jump-btn" type="button" onclick="jumpToDetail(0)">看治理細節</button>
+          </article>
+
+          <div class="spacer-note">捲動間距：模擬長篇 SOP / 稽核報告閱讀場景</div>
+
+          <article class="overview-card" id="control-card-1">
+            <div>
+              <span class="card-kicker">Control 02</span>
+              <h3>工程變更與追加減</h3>
+              <p>檢查變更單、報價、簽核、現場施工與 ERP 合約資料是否同步。</p>
+            </div>
+            <button class="jump-btn" type="button" onclick="jumpToDetail(1)">看治理細節</button>
+          </article>
+
+          <div class="spacer-note">捲動間距：讓返回原位置的差異更容易被看見</div>
+
+          <article class="overview-card" id="control-card-2">
+            <div>
+              <span class="card-kicker">Control 03</span>
+              <h3>估驗、請款與發票</h3>
+              <p>將工程進度、估驗文件、請款金額、發票與付款條件放在同一條證據鏈檢查。</p>
+            </div>
+            <button class="jump-btn" type="button" onclick="jumpToDetail(2)">看治理細節</button>
+          </article>
+
+          <div class="spacer-note">捲動間距：主管展示時不必重新找剛才的卡片</div>
+
+          <article class="overview-card" id="control-card-3">
+            <div>
+              <span class="card-kicker">Control 04</span>
+              <h3>收款、沖帳與保留款</h3>
+              <p>確認收款資料、沖帳依據、保留款條件、驗收節點與異常追蹤是否完整。</p>
+            </div>
+            <button class="jump-btn" type="button" onclick="jumpToDetail(3)">看治理細節</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="detail-panel" aria-label="治理細節">
+        <div class="detail-stack">
+          <article class="detail-section" id="detail-0">
+            <div class="detail-top">
+              <div>
+                <span class="card-kicker">Detail 01</span>
+                <h3>合約成立與核准依據</h3>
+              </div>
+              <button class="return-btn" type="button" onclick="returnToOverview('control-card-0')">返回控制點總覽</button>
+            </div>
+            <p>治理重點不是只看合約是否存在，而是要確認合約版本、授權層級、客戶條件、付款條件與 ERP 主檔是否形成一致紀錄。</p>
+            <div class="detail-grid">
+              <div class="mini"><strong>流程</strong><span>報價、合約、核准、建檔。</span></div>
+              <div class="mini"><strong>證據</strong><span>合約版本、核准紀錄、客戶主檔。</span></div>
+              <div class="mini"><strong>例外</strong><span>先施工後補簽、ERP 條件不一致。</span></div>
+            </div>
+          </article>
+
+          <article class="detail-section" id="detail-1">
+            <div class="detail-top">
+              <div>
+                <span class="card-kicker">Detail 02</span>
+                <h3>工程變更與追加減</h3>
+              </div>
+              <button class="return-btn" type="button" onclick="returnToOverview('control-card-1')">返回控制點總覽</button>
+            </div>
+            <p>變更管理要避免現場、合約、請款與 ERP 四套語言不同步。Computer Audit 可以先提示時序異常，再交由人工覆核。</p>
+            <div class="detail-grid">
+              <div class="mini"><strong>流程</strong><span>變更申請、估價、核准、施工。</span></div>
+              <div class="mini"><strong>證據</strong><span>變更單、簽核流、現場紀錄。</span></div>
+              <div class="mini"><strong>例外</strong><span>未核准先施工、追加金額未入帳。</span></div>
+            </div>
+          </article>
+
+          <article class="detail-section" id="detail-2">
+            <div class="detail-top">
+              <div>
+                <span class="card-kicker">Detail 03</span>
+                <h3>估驗、請款與發票</h3>
+              </div>
+              <button class="return-btn" type="button" onclick="returnToOverview('control-card-2')">返回控制點總覽</button>
+            </div>
+            <p>估驗不是單一表單，而是進度、數量、合約條件、請款金額、發票與核准紀錄的對齊問題。</p>
+            <div class="detail-grid">
+              <div class="mini"><strong>流程</strong><span>估驗、覆核、請款、開票。</span></div>
+              <div class="mini"><strong>證據</strong><span>估驗單、照片、發票、簽核。</span></div>
+              <div class="mini"><strong>例外</strong><span>重複請款、超進度請款。</span></div>
+            </div>
+          </article>
+
+          <article class="detail-section" id="detail-3">
+            <div class="detail-top">
+              <div>
+                <span class="card-kicker">Detail 04</span>
+                <h3>收款、沖帳與保留款</h3>
+              </div>
+              <button class="return-btn" type="button" onclick="returnToOverview('control-card-3')">返回控制點總覽</button>
+            </div>
+            <p>收款循環最後要能回到合約條件與驗收狀態，尤其是保留款是否到期、沖帳是否正確、逾期是否追蹤。</p>
+            <div class="detail-grid">
+              <div class="mini"><strong>流程</strong><span>收款、沖帳、保留款、驗收。</span></div>
+              <div class="mini"><strong>證據</strong><span>銀行入帳、沖帳單、驗收紀錄。</span></div>
+              <div class="mini"><strong>例外</strong><span>未沖帳、保留款逾期未追蹤。</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="state-panel" aria-label="互動狀態">
+        <div class="state-cell"><span>Active Panel</span><strong id="state-panel">overview-panel</strong></div>
+        <div class="state-cell"><span>Saved Scroll Y</span><strong id="state-scroll">0 px</strong></div>
+        <div class="state-cell"><span>Origin Card</span><strong id="state-origin">none</strong></div>
+      </div>
+    </section>
+
+    <section class="band" aria-label="程式碼示範">
+      <div class="band-head">
+        <div>
+          <p class="eyebrow">Readable Code</p>
+          <h2>深色底、亮色字，給 GitHub 展示也清楚</h2>
+        </div>
+        <p class="section-note">這段是 demo 的核心邏輯。正式頁面可以移除狀態面板，只留下跳轉、返回與高亮三個動作。</p>
+      </div>
+      <pre><code><span class="code-comment">// Falo x Force 2026/6/1 - Scroll Restore UX core</span>
+<span class="code-keyword">let</span> lastOverviewScrollY = 0;
+
+<span class="code-keyword">function</span> <span class="code-call">jumpToDetail</span>(index) {
+  lastOverviewScrollY = window.scrollY;
+  <span class="code-call">switchPanel</span>(<span class="code-string">'detail-panel'</span>);
+
+  setTimeout(() =&gt; {
+    <span class="code-keyword">const</span> detail = document.getElementById(<span class="code-string">'detail-'</span> + index);
+    <span class="code-keyword">if</span> (detail) {
+      detail.scrollIntoView({ behavior: <span class="code-string">'smooth'</span>, block: <span class="code-string">'center'</span> });
+      detail.classList.add(<span class="code-string">'detail-focus'</span>);
+      setTimeout(() =&gt; detail.classList.remove(<span class="code-string">'detail-focus'</span>), 1200);
+    }
+  }, 180);
+}
+
+<span class="code-keyword">function</span> <span class="code-call">returnToOverview</span>(originId) {
+  <span class="code-call">switchPanel</span>(<span class="code-string">'overview-panel'</span>);
+
+  setTimeout(() =&gt; {
+    window.scrollTo({ top: lastOverviewScrollY, behavior: <span class="code-string">'smooth'</span> });
+
+    <span class="code-keyword">const</span> origin = document.getElementById(originId);
+    <span class="code-keyword">if</span> (origin) {
+      origin.classList.add(<span class="code-string">'glow-active'</span>);
+      setTimeout(() =&gt; origin.classList.remove(<span class="code-string">'glow-active'</span>), 2000);
+    }
+  }, 160);
+}</code></pre>
+    </section>
+
+    <footer class="footer">
+      Falo x Force 2026/6/1 · Scroll Restore UX Demo · SEO/GEO ready for GitHub Pages
+    </footer>
+  </main>
+
+  <script>
+    // Falo x Force 2026/6/1: runtime state for context-preserving navigation.
+    let lastOverviewScrollY = 0;
+
+    function switchPanel(panelId) {
+      document.querySelectorAll('.panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === panelId);
+      });
+
+      document.getElementById('overview-tab-btn').classList.toggle('active', panelId === 'overview-panel');
+      document.getElementById('detail-tab-btn').classList.toggle('active', panelId === 'detail-panel');
+      updateState('state-panel', panelId);
+    }
+
+    function jumpToDetail(index) {
+      lastOverviewScrollY = window.scrollY;
+      const originId = 'control-card-' + index;
+
+      updateState('state-scroll', lastOverviewScrollY + ' px');
+      updateState('state-origin', originId);
+      switchPanel('detail-panel');
+
+      setTimeout(() => {
+        const detail = document.getElementById('detail-' + index);
+        if (detail) {
+          detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          detail.classList.add('detail-focus');
+          setTimeout(() => detail.classList.remove('detail-focus'), 1200);
+        }
+      }, 180);
+    }
+
+    function returnToOverview(originId) {
+      switchPanel('overview-panel');
+
+      setTimeout(() => {
+        window.scrollTo({ top: lastOverviewScrollY, behavior: 'smooth' });
+
+        const origin = document.getElementById(originId);
+        if (origin) {
+          origin.classList.add('glow-active');
+          setTimeout(() => origin.classList.remove('glow-active'), 2000);
+        }
+      }, 160);
+    }
+
+    function updateState(id, value) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.textContent = value;
+      }
+    }
+  </script>
+</body>
+</html>
